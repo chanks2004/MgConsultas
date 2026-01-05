@@ -83,7 +83,7 @@ export default function Certificados() {
                 <h3 className="font-semibold mb-2">Agregar a LinkedIn</h3>
                 <p className="text-gray-600 text-sm">
                   Puedes agregar tu certificado a tu perfil de LinkedIn en la sección de 
-                  "Certificaciones" para mostrar tu capacitación continua.
+                  &quot;Certificaciones&quot; para mostrar tu capacitación continua.
                 </p>
               </div>
               <div className="bg-white p-6 rounded-lg shadow-md">
