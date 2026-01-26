@@ -1,9 +1,7 @@
+export const dynamic = "force-dynamic";
+
 import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2023-10-16',
-})
 
 // Datos de cursos - en producción vendrían de una base de datos
 const cursos: Record<string, { nombre: string; precio: number }> = {
@@ -34,8 +32,42 @@ const PRECIO_ASESORIA = 1500
 
 export async function POST(request: NextRequest) {
   try {
+    // Verificar que Stripe esté configurado
+    if (!process.env.STRIPE_SECRET_KEY) {
+      console.error('STRIPE_SECRET_KEY no está configurada en las variables de entorno')
+      return NextResponse.json(
+        { error: 'Error de configuración del servidor. La clave de Stripe no está configurada.' },
+        { status: 500 }
+      )
+    }
+
+    // Verificar que la clave no esté vacía
+    if (process.env.STRIPE_SECRET_KEY.trim() === '') {
+      console.error('STRIPE_SECRET_KEY está vacía')
+      return NextResponse.json(
+        { error: 'Error de configuración del servidor. La clave de Stripe está vacía.' },
+        { status: 500 }
+      )
+    }
+
+    // Verificar formato básico de la clave (debe empezar con sk_)
+    if (!process.env.STRIPE_SECRET_KEY.startsWith('sk_')) {
+      console.error('STRIPE_SECRET_KEY no tiene el formato correcto (debe empezar con sk_)')
+      return NextResponse.json(
+        { error: 'Error de configuración: La clave de Stripe no tiene el formato correcto.' },
+        { status: 500 }
+      )
+    }
+
+    // Inicializar Stripe después de validar la clave
+    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+      apiVersion: '2023-10-16',
+    })
+
     const body = await request.json()
     const { cursoId, asesoria, email, nombre, fecha, hora, motivo, telefono } = body
+    
+    console.log('Request recibido:', { cursoId, asesoria, hasEmail: !!email, hasNombre: !!nombre })
 
     let amount: number
     let metadata: Record<string, string>
@@ -86,8 +118,20 @@ export async function POST(request: NextRequest) {
     })
   } catch (error: any) {
     console.error('Error creating payment intent:', error)
+    
+    // Mensajes de error más específicos
+    let errorMessage = 'Error al procesar el pago'
+    
+    if (error.type === 'StripeInvalidRequestError') {
+      errorMessage = 'Error en la configuración de pago. Por favor verifica los datos.'
+    } else if (error.type === 'StripeAPIError') {
+      errorMessage = 'Error de conexión con el procesador de pagos. Por favor intenta de nuevo.'
+    } else if (error.message) {
+      errorMessage = error.message
+    }
+    
     return NextResponse.json(
-      { error: error.message || 'Error al procesar el pago' },
+      { error: errorMessage },
       { status: 500 }
     )
   }

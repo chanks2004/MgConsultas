@@ -183,10 +183,14 @@ function PagoContent() {
         })
 
         if (!response.ok) {
-          throw new Error('Error al crear el intento de pago')
+          const errorData = await response.json().catch(() => ({}))
+          throw new Error(errorData.error || 'Error al crear el intento de pago')
         }
 
         const data = await response.json()
+        if (!data.clientSecret) {
+          throw new Error('No se recibió el client secret del servidor')
+        }
         setClientSecret(data.clientSecret)
       } catch (err: any) {
         setError(err.message || 'Error al inicializar el pago')
