@@ -1,57 +1,86 @@
 import Link from 'next/link'
 import { ClockIcon, AcademicCapIcon } from '@heroicons/react/24/outline'
 
-// Datos de ejemplo de cursos - en producción vendrían de una base de datos
+// Datos de cursos - en producción vendrían de una base de datos
 const cursos = [
   {
-    id: 'contabilidad-basica',
-    nombre: 'Contabilidad Básica para Emprendedores',
-    descripcion: 'Aprende los fundamentos de la contabilidad desde cero. Ideal para emprendedores y freelancers que necesitan entender sus finanzas.',
+    id: 'nivel-basico',
+    nombre: 'Nivel Básico – Contabilidad y Fiscal para Emprendedores',
+    descripcion: 'Curso introductorio ideal para emprendedores, freelancers y personas sin formación contable que necesitan entender lo básico para cumplir correctamente.',
     nivel: 'Básico',
     nivelColor: 'bg-primary-100 text-primary-700',
-    duracion: '20 horas',
-    modalidad: 'Grabado',
-    precio: 1999,
+    duracion: '1-2 horas',
+    modalidad: 'En vivo',
+    precio: 799,
     temario: [
-      'Introducción a la contabilidad',
-      'Principios contables básicos',
-      'Registro de operaciones',
-      'Estados financieros básicos',
-      'Cierre contable mensual'
+      'Fundamentos de contabilidad',
+      'Ingresos, gastos y registros básicos',
+      'Introducción a ISR e IVA',
+      'Uso inicial del SAT'
     ]
   },
   {
-    id: 'obligaciones-fiscales',
-    nombre: 'Obligaciones Fiscales del SAT',
-    descripcion: 'Domina las obligaciones fiscales mensuales y anuales. Aprende a cumplir correctamente con todas tus obligaciones ante el SAT.',
+    id: 'nivel-intermedio',
+    nombre: 'Nivel Intermedio – Obligaciones Fiscales Esenciales',
+    descripcion: 'Aprende a cumplir correctamente con tus obligaciones fiscales mensuales y anuales ante el SAT de forma práctica.',
     nivel: 'Intermedio',
     nivelColor: 'bg-yellow-100 text-yellow-700',
-    duracion: '30 horas',
+    duracion: '6-8 horas',
     modalidad: 'En vivo',
-    precio: 2999,
+    precio: 1999,
     temario: [
-      'Obligaciones fiscales mensuales',
-      'Declaraciones anuales',
-      'Facturación electrónica',
-      'Retenciones y pagos provisionales',
-      'Cumplimiento con el SAT'
+      'Obligaciones fiscales ante el SAT',
+      'Declaraciones mensuales y anuales',
+      'Facturación electrónica (CFDI)',
+      'Contabilidad electrónica básica'
     ]
   },
   {
-    id: 'contabilidad-avanzada',
-    nombre: 'Contabilidad Avanzada y Análisis Financiero',
-    descripcion: 'Técnicas avanzadas de contabilidad y análisis financiero para empresas establecidas. Profundiza en temas complejos.',
+    id: 'nivel-avanzado',
+    nombre: 'Nivel Avanzado – Cumplimiento y Control Fiscal',
+    descripcion: 'Curso dirigido a contadores, administradores o responsables fiscales que buscan dominar el cumplimiento fiscal y reducir riesgos.',
     nivel: 'Avanzado',
     nivelColor: 'bg-red-100 text-red-700',
-    duracion: '40 horas',
-    modalidad: 'Grabado',
-    precio: 3999,
+    duracion: '8-12 horas',
+    modalidad: 'En vivo',
+    precio: 3499,
     temario: [
-      'Contabilidad avanzada',
-      'Análisis de estados financieros',
-      'Presupuestos y proyecciones',
-      'Contabilidad de costos',
-      'Auditoría básica'
+      'Normatividad fiscal vigente',
+      'Declaraciones complejas',
+      'Control y revisión fiscal',
+      'Casos prácticos reales'
+    ]
+  },
+  {
+    id: 'especialidad-cfdi',
+    nombre: 'Especialidad – CFDI y Reformas Fiscales',
+    descripcion: 'Especialízate en CFDI y reformas fiscales actuales para evitar errores comunes y sanciones.',
+    nivel: 'Especialidad',
+    nivelColor: 'bg-purple-100 text-purple-700',
+    duracion: '14-16 horas',
+    modalidad: 'En vivo',
+    precio: 4499,
+    temario: [
+      'CFDI 4.0 y complementos',
+      'Cancelaciones y correcciones',
+      'Reformas fiscales recientes',
+      'Casos de fiscalización'
+    ]
+  },
+  {
+    id: 'diplomado-profesional',
+    nombre: 'Diplomado Profesional – Contabilidad y Fiscal Integral',
+    descripcion: 'Programa integral para dominar contabilidad y fiscal de principio a fin con enfoque práctico y aplicado.',
+    nivel: 'Diplomado',
+    nivelColor: 'bg-indigo-100 text-indigo-700',
+    duracion: '20+ horas',
+    modalidad: 'En vivo',
+    precio: 7999,
+    temario: [
+      'Contabilidad completa',
+      'Fiscal para personas físicas y morales',
+      'Talleres prácticos',
+      'Casos reales'
     ]
   }
 ]
@@ -88,13 +117,13 @@ export default function Cursos() {
                 <div className="mb-4">
                   <h3 className="font-semibold text-sm mb-2">Temario:</h3>
                   <ul className="text-sm text-gray-600 space-y-1">
-                    {curso.temario.slice(0, 3).map((tema, idx) => (
+                    {curso.temario.map((tema, idx) => (
                       <li key={idx} className="flex items-start">
                         <span className="mr-2">•</span>
                         <span>{tema}</span>
                       </li>
                     ))}
-                    <li className="text-primary-600 font-medium">+ {curso.temario.length - 3} temas más</li>
+                    <li className="text-primary-600 font-medium">+ temas adicionales</li>
                   </ul>
                 </div>
                 
@@ -142,4 +171,3 @@ export default function Cursos() {
     </div>
   )
 }
-

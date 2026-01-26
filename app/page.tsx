@@ -67,22 +67,21 @@ export default function Home() {
             </p>
           </div>
           <div className="grid md:grid-cols-3 gap-8">
-            {/* Ejemplo de curso - se puede hacer dinámico después */}
             <div className="bg-white p-6 rounded-lg shadow-md">
               <div className="mb-4">
                 <span className="bg-primary-100 text-primary-700 px-3 py-1 rounded-full text-sm font-semibold">
                   Básico
                 </span>
               </div>
-              <h3 className="heading-3 mb-3">Contabilidad Básica para Emprendedores</h3>
+              <h3 className="heading-3 mb-3">Nivel Básico – Contabilidad y Fiscal para Emprendedores</h3>
               <p className="text-gray-600 mb-4">
-                Aprende los fundamentos de la contabilidad desde cero. Ideal para emprendedores y freelancers.
+                Curso introductorio ideal para emprendedores, freelancers y personas sin formación contable.
               </p>
               <div className="flex items-center text-gray-500 mb-4">
                 <ClockIcon className="w-5 h-5 mr-2" />
-                <span>20 horas</span>
+                <span>6-8 horas</span>
               </div>
-              <Link href="/cursos/contabilidad-basica" className="btn-primary w-full text-center block">
+              <Link href="/cursos/nivel-basico" className="btn-primary w-full text-center block">
                 Ver curso
               </Link>
             </div>
@@ -92,15 +91,15 @@ export default function Home() {
                   Intermedio
                 </span>
               </div>
-              <h3 className="heading-3 mb-3">Obligaciones Fiscales del SAT</h3>
+              <h3 className="heading-3 mb-3">Nivel Intermedio – Obligaciones Fiscales Esenciales</h3>
               <p className="text-gray-600 mb-4">
-                Domina las obligaciones fiscales mensuales y anuales. Cumplimiento correcto con el SAT.
+                Aprende a cumplir correctamente con tus obligaciones fiscales mensuales y anuales ante el SAT.
               </p>
               <div className="flex items-center text-gray-500 mb-4">
                 <ClockIcon className="w-5 h-5 mr-2" />
-                <span>30 horas</span>
+                <span>12-16 horas</span>
               </div>
-              <Link href="/cursos/obligaciones-fiscales" className="btn-primary w-full text-center block">
+              <Link href="/cursos/nivel-intermedio" className="btn-primary w-full text-center block">
                 Ver curso
               </Link>
             </div>
@@ -110,15 +109,15 @@ export default function Home() {
                   Avanzado
                 </span>
               </div>
-              <h3 className="heading-3 mb-3">Contabilidad Avanzada y Análisis Financiero</h3>
+              <h3 className="heading-3 mb-3">Nivel Avanzado – Cumplimiento y Control Fiscal</h3>
               <p className="text-gray-600 mb-4">
-                Técnicas avanzadas de contabilidad y análisis financiero para empresas establecidas.
+                Curso dirigido a contadores, administradores o responsables fiscales que buscan dominar el cumplimiento fiscal.
               </p>
               <div className="flex items-center text-gray-500 mb-4">
                 <ClockIcon className="w-5 h-5 mr-2" />
-                <span>40 horas</span>
+                <span>20-25 horas</span>
               </div>
-              <Link href="/cursos/contabilidad-avanzada" className="btn-primary w-full text-center block">
+              <Link href="/cursos/nivel-avanzado" className="btn-primary w-full text-center block">
                 Ver curso
               </Link>
             </div>

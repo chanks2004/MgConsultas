@@ -1,35 +1,45 @@
 'use client'
 
-import { useState, Suspense } from 'react'
+import { useState, Suspense, useEffect } from 'react'
 import { loadStripe } from '@stripe/stripe-js'
-import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js'
-import { useSearchParams } from 'next/navigation'
+import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js'
+import { useSearchParams, useRouter } from 'next/navigation'
 
-// Inicializar Stripe - En producción, usar la clave pública de Stripe
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || 'pk_test_placeholder')
+// Inicializar Stripe
+const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '')
 
 // Datos de cursos - en producción vendrían de una base de datos
 const cursos: Record<string, any> = {
-  'contabilidad-basica': {
-    nombre: 'Contabilidad Básica para Emprendedores',
+  'nivel-basico': {
+    nombre: 'Nivel Básico – Contabilidad y Fiscal para Emprendedores',
+    precio: 799
+  },
+  'nivel-intermedio': {
+    nombre: 'Nivel Intermedio – Obligaciones Fiscales Esenciales',
     precio: 1999
   },
-  'obligaciones-fiscales': {
-    nombre: 'Obligaciones Fiscales del SAT',
-    precio: 2999
+  'nivel-avanzado': {
+    nombre: 'Nivel Avanzado – Cumplimiento y Control Fiscal',
+    precio: 3499
   },
-  'contabilidad-avanzada': {
-    nombre: 'Contabilidad Avanzada y Análisis Financiero',
-    precio: 3999
+  'especialidad-cfdi': {
+    nombre: 'Especialidad – CFDI y Reformas Fiscales',
+    precio: 4499
+  },
+  'diplomado-profesional': {
+    nombre: 'Diplomado Profesional – Contabilidad y Fiscal Integral',
+    precio: 7999
   }
 }
 
-function CheckoutForm({ cursoId, curso }: { cursoId: string, curso: any }) {
+function CheckoutForm({ cursoId, curso, clientSecret }: { cursoId: string, curso: any, clientSecret: string }) {
   const stripe = useStripe()
   const elements = useElements()
+  const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState(false)
+  const [email, setEmail] = useState('')
+  const [nombre, setNombre] = useState('')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -41,28 +51,36 @@ function CheckoutForm({ cursoId, curso }: { cursoId: string, curso: any }) {
     setLoading(true)
     setError(null)
 
-    // Aquí se haría la llamada al backend para crear el PaymentIntent
-    // Por ahora, mostramos un mensaje de que está en desarrollo
-    setTimeout(() => {
-      setLoading(false)
-      setSuccess(true)
-      // En producción, aquí se procesaría el pago real con Stripe
-    }, 2000)
-  }
+    try {
+      // Confirmar el pago
+      const { error: submitError } = await elements.submit()
+      if (submitError) {
+        setError(submitError.message || 'Error al procesar el formulario')
+        setLoading(false)
+        return
+      }
 
-  if (success) {
-    return (
-      <div className="bg-green-50 border border-green-200 rounded-lg p-6 text-center">
-        <div className="text-green-600 text-4xl mb-4">✓</div>
-        <h3 className="text-xl font-semibold text-green-900 mb-2">¡Pago procesado exitosamente!</h3>
-        <p className="text-green-700 mb-4">
-          Recibirás un correo electrónico con los detalles de acceso al curso.
-        </p>
-        <a href="/cursos" className="btn-primary">
-          Ver mis cursos
-        </a>
-      </div>
-    )
+      const { error: confirmError } = await stripe.confirmPayment({
+        elements,
+        clientSecret,
+        confirmParams: {
+          return_url: `${window.location.origin}/pago-exitoso?curso=${cursoId}`,
+          receipt_email: email || undefined,
+        },
+        redirect: 'if_required',
+      })
+
+      if (confirmError) {
+        setError(confirmError.message || 'Error al procesar el pago')
+        setLoading(false)
+      } else {
+        // Pago exitoso
+        router.push(`/pago-exitoso?curso=${cursoId}`)
+      }
+    } catch (err: any) {
+      setError(err.message || 'Ocurrió un error inesperado')
+      setLoading(false)
+    }
   }
 
   return (
@@ -80,24 +98,41 @@ function CheckoutForm({ cursoId, curso }: { cursoId: string, curso: any }) {
         </div>
       </div>
 
+      <div>
+        <label htmlFor="nombre" className="block text-sm font-medium text-gray-700 mb-2">
+          Nombre completo *
+        </label>
+        <input
+          type="text"
+          id="nombre"
+          required
+          value={nombre}
+          onChange={(e) => setNombre(e.target.value)}
+          className="w-full px-4 py-2 bg-white text-gray-900 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+        />
+      </div>
+
+      <div>
+        <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+          Correo electrónico *
+        </label>
+        <input
+          type="email"
+          id="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="w-full px-4 py-2 bg-white text-gray-900 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+        />
+      </div>
+
       <div className="border border-gray-300 rounded-lg p-4">
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          Información de tarjeta
+          Información de pago
         </label>
-        <CardElement
+        <PaymentElement
           options={{
-            style: {
-              base: {
-                fontSize: '16px',
-                color: '#424770',
-                '::placeholder': {
-                  color: '#aab7c4',
-                },
-              },
-              invalid: {
-                color: '#9e2146',
-              },
-            },
+            layout: 'tabs',
           }}
         />
       </div>
@@ -127,6 +162,41 @@ function PagoContent() {
   const searchParams = useSearchParams()
   const cursoId = searchParams.get('curso')
   const curso = cursoId ? cursos[cursoId] : null
+  const [clientSecret, setClientSecret] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!curso) return
+
+    // Crear PaymentIntent cuando se carga el componente
+    const createPaymentIntent = async () => {
+      try {
+        const response = await fetch('/api/checkout', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            cursoId,
+          }),
+        })
+
+        if (!response.ok) {
+          throw new Error('Error al crear el intento de pago')
+        }
+
+        const data = await response.json()
+        setClientSecret(data.clientSecret)
+      } catch (err: any) {
+        setError(err.message || 'Error al inicializar el pago')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    createPaymentIntent()
+  }, [cursoId, curso])
 
   if (!curso) {
     return (
@@ -138,6 +208,34 @@ function PagoContent() {
         </a>
       </div>
     )
+  }
+
+  if (loading) {
+    return (
+      <div className="section-container text-center">
+        <p className="text-body">Cargando...</p>
+      </div>
+    )
+  }
+
+  if (error || !clientSecret) {
+    return (
+      <div className="section-container text-center">
+        <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg mb-4">
+          {error || 'Error al inicializar el pago'}
+        </div>
+        <a href="/cursos" className="btn-primary">
+          Volver a cursos
+        </a>
+      </div>
+    )
+  }
+
+  const options = {
+    clientSecret,
+    appearance: {
+      theme: 'stripe' as const,
+    },
   }
 
   return (
@@ -155,8 +253,8 @@ function PagoContent() {
         <div className="max-w-2xl mx-auto">
           <div className="bg-white rounded-lg shadow-lg p-8">
             <h2 className="heading-2 mb-6">Resumen de compra</h2>
-            <Elements stripe={stripePromise}>
-              <CheckoutForm cursoId={cursoId!} curso={curso} />
+            <Elements stripe={stripePromise} options={options}>
+              <CheckoutForm cursoId={cursoId!} curso={curso} clientSecret={clientSecret} />
             </Elements>
           </div>
         </div>

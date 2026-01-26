@@ -31,9 +31,24 @@ export default function AgendarAsesoria() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    // Aquí iría la lógica para procesar el agendamiento
-    // Por ahora solo mostramos un mensaje
-    alert('Funcionalidad de agendamiento en desarrollo. Se integrará con sistema de calendario y pago.')
+    
+    if (!date || !selectedTime) {
+      alert('Por favor selecciona una fecha y hora')
+      return
+    }
+
+    // Redirigir a la página de pago con los datos
+    const fechaStr = date instanceof Date ? date.toISOString() : ''
+    const params = new URLSearchParams({
+      nombre: formData.nombre,
+      email: formData.email,
+      telefono: formData.telefono,
+      fecha: fechaStr,
+      hora: selectedTime,
+      motivo: formData.motivo,
+    })
+
+    window.location.href = `/pago-asesoria?${params.toString()}`
   }
 
   return (
