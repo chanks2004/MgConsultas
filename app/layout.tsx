@@ -10,6 +10,10 @@ export const metadata: Metadata = {
   title: 'MG Consultas - Capacitación Contable y Fiscal en México',
   description: 'Cursos y asesorías contables y fiscales impartidas por contadores preparados. Capacitación clara, práctica y profesional.',
   keywords: 'contabilidad, cursos contables, asesoría fiscal, SAT, capacitación contable, México',
+  icons: {
+    icon: '/icon.svg',
+    apple: '/icon.svg',
+  },
 }
 
 export default function RootLayout({
